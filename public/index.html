@@ -753,11 +753,11 @@ const MTIP=[["Thank you hay thanks?","Thank you là cách nói chuẩn, lịch s
  const T=document.createElement("div");T.id="toast";document.body.appendChild(T);
  const B=D.querySelector(".bub"),rnd=a=>a[Math.random()*a.length|0];let bt=0,tt=0,was=false,menu=false;
  const hop=()=>{D.classList.remove("hop");void D.offsetWidth;D.classList.add("hop")};
- const bub=(h,ms)=>{clearTimeout(bt);B.innerHTML=h;B.style.display="block";menu=!ms;hop();if(ms)bt=setTimeout(()=>{B.style.display="none"},ms)};
+ const bub=(h,ms)=>{if(ms&&window.MV&&!/💡/.test(h))MV(h);clearTimeout(bt);B.innerHTML=h;B.style.display="block";menu=!ms;hop();if(ms)bt=setTimeout(()=>{B.style.display="none"},ms)};
  const toast=t=>{T.innerHTML=MSVG+"<span>"+t+"</span>";T.style.display="flex";clearTimeout(tt);tt=setTimeout(()=>{T.style.display="none"},1800)};
  const greet=()=>bub(S.streak>1?"Chuỗi "+S.streak+" ngày liên tiếp! Giữ vững nhé 🔥":rnd(MG),6000);
- const tip=()=>{const t=rnd(MTIP);bub(`<b>💡 ${t[0]}</b><br>${t[1]}<br><i>${t[2]}</i>`,12000);say(t[2])};
- const mm=()=>{bub(`<b>Mochi nè 🐾</b><br>Bạn muốn làm gì?<button class="go" data-a="i">♾ Hỏi vô hạn từ đã học</button><button class="go ghost" data-a="t">💡 Mẹo tiếng Anh</button><button class="go ghost" data-a="x">Đóng</button>`);
+ const tip=()=>{const t=rnd(MTIP);bub(`<b>💡 ${t[0]}</b><br>${t[1]}<br><i>${t[2]}</i>`,12000);(window.MVT&&MVT(MTIP.indexOf(t)))||say(t[2])};
+ const mm=()=>{window.MVC&&MVC('01-09');bub(`<b>Mochi nè 🐾</b><br>Bạn muốn làm gì?<button class="go" data-a="i">♾ Hỏi vô hạn từ đã học</button><button class="go ghost" data-a="t">💡 Mẹo tiếng Anh</button><button class="go ghost" data-a="x">Đóng</button>`);
   B.querySelectorAll("[data-a]").forEach(b=>b.onclick=e=>{e.stopPropagation();const a=b.dataset.a;if(a==="x"){B.style.display="none";menu=false}else if(a==="t")tip();else if(Object.keys(S.m).length<4)bub("Bạn hãy học vài bài trước nhé, mình cần ít nhất 4 từ để hỏi!",5000);else{B.style.display="none";menu=false;startInf()}})};
  D.querySelector("#mcb").onclick=()=>{if(B.style.display==="block"&&menu){B.style.display="none";menu=false}else mm()};
  new MutationObserver(()=>{const v=!!app.querySelector(".tabs,.end");D.style.display=v?"flex":"none";if(v&&!was){const e=!!app.querySelector(".end");e?bub("Xong bài rồi! Nghỉ chút hay ôn tiếp nào?",5000):greet()}if(!v){B.style.display="none";menu=false}was=v}).observe(app,{childList:true});
@@ -906,8 +906,8 @@ const f=(t,o)=>t.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
 function pose(u){const i=q('#mcb image');if(!i||!u)return;cur=u;i.setAttribute('href',u);i.classList.remove('pp');void i.getBoundingClientRect();i.classList.add('pp')}
 function setMood(m,keep){mood=m;const s=q('#mcb svg');if(s){MS.forEach(x=>s.classList.remove('m-'+x));void s.getBoundingClientRect();s.classList.add('m-'+m)}
  if(!keep||G[m].indexOf(cur)<0){let u,n=0;do{u=rnd(G[m])}while(u===cur&&G[m].length>1&&n++<5);pose(u)}}
-function talk(t,m,ms){mine=Date.now();if(window.WTN&&WTN())t=t.replace(/bạn ơi/g,WTN().replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')+' ơi');setMood(m);const B=q('#mc .bub');if(!B)return;B.dataset.m=m;B.innerHTML=t;B.style.display='block';clearTimeout(bt);bt=setTimeout(()=>{B.style.display='none'},ms||7000)}
-function toast(t,m){const T=q('#toast');if(!T)return;T.innerHTML=MSVG+'<span>'+t+'</span>';const i=T.querySelector('image');if(i)i.setAttribute('href',rnd(G[m]));
+function talk(t,m,ms){mine=Date.now();window.MV&&MV(t);if(window.WTN&&WTN())t=t.replace(/bạn ơi/g,WTN().replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')+' ơi');setMood(m);const B=q('#mc .bub');if(!B)return;B.dataset.m=m;B.innerHTML=t;B.style.display='block';clearTimeout(bt);bt=setTimeout(()=>{B.style.display='none'},ms||7000)}
+function toast(t,m){const T=q('#toast');if(!T)return;window.MV&&MV(t);T.innerHTML=MSVG+'<span>'+t+'</span>';const i=T.querySelector('image');if(i)i.setAttribute('href',rnd(G[m]));
  T.style.borderColor=m==='angry'?'#E04F76':m==='excited'?'#FFC83D':m==='sad'?'#6aa6d8':'';T.style.display='flex';clearTimeout(tt);tt=setTimeout(()=>{T.style.display='none'},2400)}
 const OK1=['Chính xác! 👍','Đúng rồi nè!','Giỏi đó!','Ổn áp luôn!'],
 OK3=['Liền {c} câu đúng! Đang phong độ đó 🔥','Quá đỉnh! Cứ đà này nha!','{c} câu liên tiếp, mình bắt đầu nể rồi đó!'],
@@ -1059,6 +1059,26 @@ function ask(){if(name||$q('#lbn')||$q('#lb'))return;
 function chip(){const c=$q('.chips');if(!c||$q('#lbb'))return;const b=el('button','chip','🏆 BXH');b.id='lbb';b.style.cursor='pointer';b.onclick=openLb;c.append(b)}
 const app=$q('#app');new MutationObserver(chip).observe(app,{childList:true,subtree:true});chip();
 setTimeout(ask,900);
+})();
+</script>
+<script>
+/* Giọng Mochi: phát file voice/<mã>.mp3, câu nào chưa có file thì Mochi im lặng như cũ */
+(function(){
+const VT={"chàobạnmìnhlàmochihômnayhọcvàitừnhé":"01-01","chàobạnmìnhlàmochimìnhsẽhọccùngbạnnhé":"01-02","học#phútmỗingàylànhớlâuđó":"01-03","chạmvàomìnhđểôncáctừđãhọcnhé":"01-04","mìnhđợibạnnãygiờđóvàohọcthôi":"01-05","hômnayhọcvàitừnhé":"01-06","bạnbiếtkhôngônlạitừcũgiúpnhớlâuhơnhọctừmớiđó":"01-07","xongbàirồinghỉchúthayôntiếpnào":"01-08","mochinèbạnmuốnlàmgì":"01-09","bạnhãyhọcvàibàitrướcnhémìnhcầnítnhất#từđểhỏi":"01-10","giỏilắm":"02-01","chínhxác":"02-02","tuyệtvời":"02-03","bạnnhớtừnàyrồinè":"02-04","quáđỉnh":"02-05","đúngrồinè":"02-06","giỏiđó":"02-07","ổnápluôn":"02-08","liền#câuđúngđangphongđộđó":"02-09","quáđỉnhcứđànàynha":"02-10","#câuliêntiếpmìnhbắtđầunểrồiđó":"02-11","#câuliềnbạnlàthiêntàihả":"02-12","mìnhphấnkhíchquárồihoanhô":"02-13","cháyquábạnơi#câukhôngtrượtphátnào":"02-14","#câuliêntiếpmìnhquỳluôn":"02-15","huyềnthoạitừvựnglàđâychứđâu":"02-16","khôngsaomìnhsẽhỏilạisau":"03-01","sailàcáchnhớlâunhấtđó":"03-02","cốlênlầnsausẽđúng":"03-03","sairồinhưngkhôngsaonhớlạinhé":"03-04","hơinhầmxíuthôimìnhsẽhỏilại":"03-05","ốichưađúngrồi":"03-06","lạisainữahảtậptrungchútđichứ":"04-01","haicâusailiềnrồiđónha":"04-02","đọckỹđápánđibạnơimìnhthấyhếtđó":"04-03","sai#câuliềnrồibộđịnhphámìnhhả":"04-04","trờiơimắtđểđâuvậybạnơiđọclạitừđi":"04-05","họckiểunàymaimốtgặpngườinướcngoàichỉbiếtcườithôiđó":"04-06","#câusailiêntụcmìnhgiậnrồinhahítthởrồilàmlạiđi":"04-07","sai#câuliềnmìnhbắtđầunghĩbạncốtìnhchọcmìnhrồiđó":"04-08","bạnmàđithiieltskiểunàythìgiámkhảokhóctrướcđó":"04-09","chúcmừngbạnvừađạtthànhtíchsai#câuliêntiếpmìnhkhôngvỗtayđâu":"04-10","mìnhngồiđâycổvũbaolâurồimàbạnvẫnsaiđaulòngghê":"04-11","cuốntừđiểnđangkhócởđâuđóvìbạnđóđọcđápánđi":"04-12","#câusailiêntiếpmìnhkhôngthểtinnổimởmắtracoi":"04-13","mìnhdạybạnbằngcảtráitimcònbạnđáplạibằng#câusaiquáđánglắmrồi":"04-14","thôimìnhnóithẳnghọckiểunàythàđingủcònhơntậptrunglạingay":"04-15","lầncuốimìnhnhắcđọckỹđápánkhônglàmìnhrútkhỏigócmànhìnhluônđó":"04-16","mìnhsắpgọicảnhàtừvựnglênmắngbạnđólàmlạiđi":"04-17","phongđộđangcaolàmtiếpnào":"05-01","cốlênmìnhởđâycổvũbạn":"05-02","bắtđầuthôimìnhtheodõibạnđó":"05-03","lầnnàylàmcẩnthậnhơnnhé":"05-04","lầnnàymàcònsainữalàmìnhgiậnthậtđó":"05-05","mấttích#ngàymìnhtìmbạnkhắpnơicònbạnthìđichơivuivẻhảtừvựngbaysạchrồihọclạitừđầuđi":"06-01","mìnhkhônggiậnmìnhchỉthấtvọngthôithấtvọng#ngàyliềnvàohọcngay":"06-02","mấttích#ngàyluôntừvựngbayhếtrồiđóvàohọcngaychomình":"06-03","sainhiềuvậymàcũngdámbấmxonghảlàmlạiđibạnơi":"07-10","mìnhsẵnsàngrồibàitiếpnào":"08-01","họctiếpđimìnhcổvũbạnnè":"08-02","chạmvàomìnhđểôntừnhé":"08-03","bạnlàmsainhiềuônlạitừyếunhé":"08-04","cònđứngđólàmgìvàohọcđi":"08-05","bấmvàobàiđichứmìnhđợiđếnmốcmeorồi":"08-06","mìnhsunglắmlàmtiếpđi":"09-01","hehenhấnmìnhchivậytrảlờicâuhỏiđi":"09-02","cốlênmìnhđangxembạnlàmnè":"09-03","bạnlàmtốtlắmtiếptụcnhé":"09-04","đừngnhìnmìnhnhìncâuhỏikìa":"09-05","mìnhđâycứlàmbàiđi":"09-06","đừngbỏcuộcnha":"09-07","mìnhtinbạnlàmđượcmà":"09-08","chọcmìnhlàmgìlàmbàiđi":"09-09","cònnhấnmìnhnữalàmìnhcắnđó":"09-10","ốithảmìnhxuốngchỗnàyhảcũngđược":"10-01","baybaybay":"10-02","chỗnàyviewđẹpđó":"10-03","đừngquăngmìnhmạnhquáchóngmặtđó":"10-04","thankyouhaythanksthankyoulàcáchnóichuẩnlịchsựthankslàdạngthânmậthơnhaydùngvớibạnbè":"11-01","hỏithămhowareyoulàcâuhỏithămrấtphổbiếntrảlờiiamfinethankyou":"11-02","ahayandùngantrướcnguyênâmaeiouanappleanegg":"11-03","quákhứnhiềuđộngtừthôngdụngbấtquytắcgowenteatateseesaw":"11-04","xinnhắclạikhichưangherõhãynóicouldyourepeatthat":"11-05","giớitừgiờdùngatvớigiờatsixatnine":"11-06","mìnhphấnkhíchquárồi":"02-13"};
+const on=()=>{try{return localStorage.getItem('wt_voice')!=='0'}catch(e){return true}};
+const norm=s=>String(s).normalize('NFC').replace(/<[^>]*>/g,' ').toLowerCase().replace(/\d+/g,'#').replace(/[^\p{L}#]/gu,'');
+let cur=null,last='',lt=0;
+function play(c){if(!c||!on())return false;const n=Date.now();if(c===last&&n-lt<2500)return true;last=c;lt=n;
+ try{if(cur)cur.pause()}catch(e){}
+ const a=new Audio('voice/'+c+'.mp3');cur=a;const p=a.play();if(p&&p.catch)p.catch(()=>{});return true}
+window.MV=t=>play(VT[norm(t)]);
+window.MVC=c=>play(c);
+window.MVT=i=>i>=0&&i<6?play('11-0'+(i+1)):false;
+const q=s=>document.querySelector(s);
+function chip(){const c=q('.chips');if(!c||q('#mvb'))return;const b=document.createElement('button');b.className='chip';b.id='mvb';b.style.cursor='pointer';
+ const lab=()=>{b.textContent=(on()?'🔊':'🔇')+' Mochi'};lab();
+ b.onclick=()=>{try{localStorage.setItem('wt_voice',on()?'0':'1')}catch(e){}if(!on()&&cur){try{cur.pause()}catch(e){}}lab()};c.append(b)}
+const app=q('#app');if(app){new MutationObserver(chip).observe(app,{childList:true,subtree:true});chip()}
 })();
 </script>
 </body>
