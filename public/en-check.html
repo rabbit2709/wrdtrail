@@ -1,0 +1,19 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Nghe thử giọng tiếng Anh</title>
+<style>:root{--bg:#fff;--fg:#1b1b1f;--card:#f3f3f7;color-scheme:light dark}@media(prefers-color-scheme:dark){:root{--bg:#14151a;--fg:#eee;--card:#22242c}}
+body{margin:0;padding:env(safe-area-inset-top) 12px 40px;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,sans-serif}h1{font-size:20px}
+input{width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:10px;border:1px solid #888;background:transparent;color:inherit}
+.i{background:var(--card);border-radius:12px;padding:10px;margin:8px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid #888;background:transparent;color:inherit;white-space:nowrap}small{opacity:.7}</style></head><body>
+<h1>Nghe thử giọng tiếng Anh (nữ Mỹ)</h1>
+<p>Gõ một từ hoặc một phần câu để tìm, rồi bấm Nghe. Để trống ô tìm kiếm thì hiện 30 mục ngẫu nhiên. Mục nào đọc sai thì chép lại và gửi cho mình.</p>
+<input id="q" placeholder="Ví dụ: apple, she is reading..." autocomplete="off"><p><small id="n"></small></p><div id="L"></div>
+<script>
+let IX=null,ctx=null,cache={},src=null;const L=document.getElementById('L'),n=document.getElementById('n'),q=document.getElementById('q');
+const C=()=>{const A=window.AudioContext||window.webkitAudioContext;if(!ctx)ctx=new A();if(ctx.state==='suspended')ctx.resume();return ctx};
+async function pack(id){if(!cache[id]){cache[id]=fetch('en/p'+String(id).padStart(2,'0')+'.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>C().decodeAudioData(b,ok,no)))}return cache[id]}
+async function play(k){const e=IX[k];C();const b=await pack(e[0]);try{if(src)src.stop()}catch(_){}const s=C().createBufferSource();s.buffer=b;s.connect(C().destination);s.start(0,Math.max(0,e[1]/1000-0.02),e[2]/1000+0.05);src=s}
+function show(){const t=q.value.trim().toLowerCase();let ks=Object.keys(IX);ks=t?ks.filter(k=>k.includes(t)).slice(0,60):ks.sort(()=>Math.random()-.5).slice(0,30);
+ n.textContent=t?ks.length+' kết quả (tối đa 60)':'30 mục ngẫu nhiên';L.innerHTML='';
+ ks.forEach(k=>{const d=document.createElement('div');d.className='i';const s=document.createElement('span');s.textContent=k;const b=document.createElement('button');b.textContent='▶ Nghe';b.onclick=()=>play(k);d.append(s,b);L.append(d)})}
+fetch('en/index.json').then(r=>r.json()).then(j=>{IX=j;show();q.oninput=show});
+</script></body></html>
